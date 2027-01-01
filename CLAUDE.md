@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+AI 日常开发维护的统一入口是 [workflows/maintenance.md](workflows/maintenance.md)。用户触发维护或要求继续上次任务时，按该入口、[任务清单](workflows/tasks.md) 和执行记录接续；本地检查使用 `workflows/scripts/check.ps1`。
+
 ## 项目概览
 
 Vibe Music 是一个全栈音乐流媒体平台，包含三个独立子项目（无父级 POM/工作空间）：
