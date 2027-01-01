@@ -375,6 +375,14 @@ mvn spring-boot:run
 
 健康检查：匿名访问任意受保护接口应返回 `401`，说明拦截器已生效。
 
+本机使用 PowerShell 7 时，可在仓库根目录使用低内存启动入口：
+
+```powershell
+& ./workflows/scripts/start-backend.ps1 -JavaHome 'D:/jdk/jdk-21.0.13+9'
+```
+
+该入口离线构建独立副本，默认以 256 MiB 堆预算运行，保留应用原有业务能力。日志与进程信息放在 `out/backend-runs/`，不会停止已有服务；需要 Redis、MySQL、MinIO 已启动及本地 Maven 依赖已缓存。配置、测量口径和使用方式见 [后端内存说明](vibe-music-server/docs/backend-memory.md)。
+
 ### 启动管理端
 
 ```bash

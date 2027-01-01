@@ -1,0 +1,10 @@
+# 面向本地开发、个人使用和小并发实例；通过启动入口显式启用。
+# JVM 堆与 GC 参数见 workflows/scripts/start-backend.ps1。
+# 所有业务功能、鉴权、上传大小限制和后台任务沿用 application.yml。
+server:
+  tomcat:
+    threads:
+      min-spare: 2
+      max: 32
+    max-connections: 256
+    accept-count: 64

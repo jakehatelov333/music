@@ -20,6 +20,14 @@ Vibe Music 是一个全栈音乐流媒体平台，包含三个独立子项目（
 
 ### 服务端 (`vibe-music-server/`)
 
+本机日常使用优先从仓库根目录在 PowerShell 7 运行低内存入口：
+
+```powershell
+& ./workflows/scripts/start-backend.ps1 -JavaHome 'D:/jdk/jdk-21.0.13+9'
+```
+
+入口离线打包到新的 `out/backend-runs/` 目录，再用独立 Java 进程启动，日志与 PID 记录也在该目录。默认 32 MiB 初始堆、256 MiB 最大堆、G1 GC、四核内部池预算和 2–32 个 Tomcat 工作线程；这不是进程总内存上限。代码修改后重新启动入口以加载新包；需要开发热更新时使用下方原有命令。端口已占用时入口保留已有服务并报错。可用 `-Collector Serial` 进一步降低内存，实测存在更长的偶发暂停。详见 [后端内存说明](vibe-music-server/docs/backend-memory.md)。
+
 ```bash
 cd vibe-music-server
 mvn spring-boot:run                        # 启动开发服务器 (8080)
