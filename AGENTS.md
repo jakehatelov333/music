@@ -60,4 +60,5 @@ curl -o /dev/null -w "%{http_code}\n" http://127.0.0.1:9005/minio/health/live   
 - 每轮默认推进一个明确任务；没有可执行任务时，巡检并记录候选问题，不自行增加产品功能。
 - 禁止批量删除文件或目录，包括经构建脚本间接执行的目录清理。现有管理端 `pnpm build`、`clean:cache` 和 `scripts/mvn-locked.sh` 不适合作为本工作流入口；使用 `workflows/scripts/check.ps1` 提供的验证方式。
 - 保护会话开始前已有的修改和运行中的服务。提交、推送、部署、付费模型调用及业务数据修改以用户当前和此前仍有效的授权为准；工作流本身不扩大授权。
+- 用户已于 2027-01-01 授权从本次开始将 GitHub 交付列入工作流。任务验收通过后，默认按 `workflows/maintenance.md` 的 GitHub 交付步骤提交并推送本次相关改动；后续任务优先使用任务分支，交付回复包含远端核对结果与提交链接。
 - 使用 xingchi API 时，遵守用户提供的禁用 Magpie 服务规则，不启动、探测或回退到 Magpie。
