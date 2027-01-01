@@ -44,13 +44,21 @@ AI_EVAL_ONLINE=1 DASHSCOPE_API_KEY=<key> mvn test -Dtest=AgentOnlineEvalTest -Do
 
 ### 管理端 (`vibe-music-admin/`)
 
+本机日常使用可从仓库根目录以 PowerShell 7 运行：
+
+```powershell
+& ./workflows/scripts/start-admin.ps1
+```
+
+入口将管理端构建到新的 `out/admin-runs/` 目录，再提供本地预览和 `/api` 代理，不常驻源码监听和开发转换缓存。它保留 8089 端口；端口占用时保留已有服务并报错。代码修改后需重建、重启，开发热更新仍用下方 `pnpm dev`。这是本机使用模式，不作为生产部署入口；使用方式与测量限制见 [管理端性能说明](vibe-music-admin/docs/admin-memory.md)。
+
 ```bash
 cd vibe-music-admin
 pnpm install && pnpm dev     # 安装依赖 + 启动 (8089)
 pnpm build                   # 生产构建
 pnpm lint                    # ESLint + Prettier + Stylelint 全量检查并自动修复
 pnpm typecheck               # tsc --noEmit && vue-tsc --noEmit --skipLibCheck
-pnpm test                    # node:test 纯逻辑测试（tests/*.test.mjs，不挂载 Vue）
+pnpm test                    # node:test；含纯逻辑和真实 Vue renderer 的图表生命周期测试
 ```
 
 ### 用户端 (`vibe-music-client/`)
@@ -181,7 +189,9 @@ workflow 只在 `main` / `master` / `develop` 的 push 和所有 PR 上触发，
 
 ## 管理端架构 (`vibe-music-admin/`)
 
-- 基于 vue-pure-admin 模板。Axios 经 Vite 代理 `/api` → `http://localhost:8080`（路径重写移除 `/api`）。
+- Element Plus 的模板和 TSX 组件由构建插件按需引入；全局保留 loading 指令、程序式消息样式及第三方表格依赖的样式。直接以 `h(ElComponent)` 渲染的组件须在对应模块导入样式。
+- 图表页从 `@/plugins/echarts` 导入本地 `useECharts`；引擎不再全局加载，容器替换、主题切换及组件卸载会释放旧实例和 ResizeObserver。
+- 基于 vue-pure-admin 模板。Axios 默认直连 `http://localhost:8080`；开发和本机预览均另保留 `/api` 代理到该后端（路径重写移除 `/api`）。
 - Vue Router **hash 模式**，路由模块自动从 `src/router/modules/*.ts` 导入（home、user、artist、song、songUpload、album、playlist、feedback、banner、error、remaining）；路由守卫验证 Cookie 中 token + userInfo 的 roles，白名单 `["/login"]`。
 - 视图按业务模块划分：`views/{user,song,artist,album,playlist,banner,feedback}/`；上传功能独立在 `views/song-upload/`、`views/album-upload/`（路由 `/song-upload/index`、`/album-upload/index`，对应后端 `SongUploadController`、`AlbumUploadController` 的两段式建库流程）。上传页草稿只认 Redis，刷新后按会话恢复；剩余时间只展示后端返回的 `expiresAt`。
 - 歌手表单支持从 QQ 音乐搜索并自动填充资料/头像（`views/artist/form/` + `api/artistProfile.ts`）；歌曲上传页支持按专辑搜索封面（`api/songUpload.ts` + 后端 `AdminSongCoverController`）。两处都只取候选，选中后才落盘。

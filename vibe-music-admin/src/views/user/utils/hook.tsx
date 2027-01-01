@@ -1,4 +1,8 @@
 import "./reset.css";
+import "element-plus/es/components/form/style/css";
+import "element-plus/es/components/input/style/css";
+import "element-plus/es/components/form-item/style/css";
+import "element-plus/es/components/progress/style/css";
 import dayjs from "dayjs";
 import editForm from "../form/index.vue";
 import { zxcvbn } from "@zxcvbn-ts/core";

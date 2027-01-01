@@ -385,6 +385,16 @@ mvn spring-boot:run
 
 ### 启动管理端
 
+本机日常使用可从仓库根目录启动不带热更新监听的预览模式：
+
+```powershell
+& ./workflows/scripts/start-admin.ps1
+```
+
+需要先安装管理端依赖；入口在新目录构建并启动 8089，日志和 PID 放在 `out/admin-runs/`。修改源码后重新构建、重启；已有服务不会被入口自动停止。配置与性能对照见 [管理端性能说明](vibe-music-admin/docs/admin-memory.md)。本模式用于本机使用，生产部署需独立配置。
+
+需要开发热更新时继续使用：
+
 ```bash
 cd vibe-music-admin
 pnpm install

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { type PropType, ref, computed } from "vue";
-import { useDark, useECharts } from "@pureadmin/utils";
+import { useDark } from "@pureadmin/utils";
+import { useECharts } from "@/plugins/echarts";
 
 const props = defineProps({
   data: {
@@ -24,7 +25,6 @@ const { setOptions } = useECharts(chartRef, {
 });
 
 setOptions({
-  container: ".line-card",
   xAxis: {
     type: "category",
     show: false,

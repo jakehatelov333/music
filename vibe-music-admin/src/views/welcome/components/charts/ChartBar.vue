@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useDark, useECharts } from "@pureadmin/utils";
+import { useDark } from "@pureadmin/utils";
+import { useECharts } from "@/plugins/echarts";
 import { type PropType, ref, computed, watch, nextTick } from "vue";
 
 const props = defineProps({
@@ -23,7 +24,6 @@ watch(
   async () => {
     await nextTick(); // 确保DOM更新完成后再执行
     setOptions({
-      container: ".bar-card",
       color: ["#41b6ff"],
       tooltip: {
         trigger: "axis",

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from "vue";
-import { useDark, useECharts } from "@pureadmin/utils";
+import { useDark } from "@pureadmin/utils";
+import { useECharts } from "@/plugins/echarts";
 
 const props = defineProps({
   chartData: {

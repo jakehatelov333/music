@@ -3,12 +3,14 @@ import router from "./router";
 import { setupStore } from "@/store";
 import { getPlatformConfig } from "./config";
 import { MotionPlugin } from "@vueuse/motion";
-import { useEcharts } from "@/plugins/echarts";
 import { createApp, type Directive } from "vue";
 import { useElementPlus } from "@/plugins/elementPlus";
 import { injectResponsiveStorage } from "@/utils/responsive";
 
 import Table from "@pureadmin/table";
+// 第三方表格内部的组件不会经过模板按需转换。
+import "element-plus/es/components/table/style/css";
+import "element-plus/es/components/pagination/style/css";
 // import PureDescriptions from "@pureadmin/descriptions";
 
 // 引入重置样式
@@ -17,7 +19,6 @@ import "./style/reset.scss";
 import "./style/index.scss";
 // 一定要在main.ts中导入tailwind.css，防止vite每次hmr都会请求src/style/index.scss整体css文件导致热更新慢的问题
 import "./style/tailwind.css";
-import "element-plus/dist/index.css";
 // 导入字体图标
 import "./assets/iconfont/iconfont.js";
 import "./assets/iconfont/iconfont.css";
@@ -59,6 +60,5 @@ getPlatformConfig(app).then(async config => {
   injectResponsiveStorage(app, config);
   app.use(MotionPlugin).use(useElementPlus).use(Table);
   // .use(PureDescriptions)
-  app.use(useEcharts);
   app.mount("#app");
 });

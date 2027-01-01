@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { useDark, useECharts } from "@pureadmin/utils";
+import { useDark } from "@pureadmin/utils";
+import { useECharts } from "@/plugins/echarts";
 import { InfoFilled } from "@element-plus/icons-vue";
 import dayjs from "dayjs";
 import { message } from "@/utils/message";

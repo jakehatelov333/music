@@ -1,6 +1,7 @@
 import "./circled.css";
 import Cropper from "cropperjs";
 import { ElUpload } from "element-plus";
+import "element-plus/es/components/upload/style/css";
 import type { CSSProperties } from "vue";
 import { useEventListener } from "@vueuse/core";
 import { longpress } from "@/directives/longpress";

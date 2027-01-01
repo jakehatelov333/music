@@ -2,9 +2,11 @@ import { readFileSync, statSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-// Usage: node workflows/scripts/measure-client.mjs <vite-build-with-manifest>
+// Usage: node workflows/scripts/measure-client.mjs <vite-build-with-manifest> [client|admin]
 // Bytes are minified file size and gzip level 9, not measured network transfer.
 const directory = resolve(process.argv[2] || '')
+const target = process.argv[3] || 'client'
+if (!['client', 'admin'].includes(target)) throw new Error('Expected client or admin target')
 const manifest = JSON.parse(readFileSync(join(directory, '.vite/manifest.json'), 'utf8'))
 const entry = Object.keys(manifest).find((key) => manifest[key].isEntry)
 if (!entry) throw new Error('No Vite entry found')
@@ -34,12 +36,18 @@ function measure(roots) {
 }
 
 const scenarios = { bootstrap: measure([entry]) }
-for (const [name, path, shell] of [
+const pages = target === 'admin' ? [
+  ['login', 'src/views/login/index.vue', false],
+  ['welcome', 'src/views/welcome/index.vue', true],
+  ['songs', 'src/views/song/index.vue', true],
+  ['aiOverview', 'src/views/ai-observability/overview/index.vue', true],
+] : [
   ['landing', 'src/pages/landing/index.vue', false],
   ['login', 'src/pages/LoginPage.vue', false],
   ['library', 'src/pages/library/index.vue', true],
   ['listeningStats', 'src/pages/listening-stats/index.vue', true],
-]) {
+]
+for (const [name, path, shell] of pages) {
   const roots = [entry, path]
   if (shell && manifest['src/layout/index.vue']) roots.push('src/layout/index.vue')
   scenarios[name] = measure(roots)

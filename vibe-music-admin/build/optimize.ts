@@ -1,3 +1,15 @@
+import { existsSync, readdirSync } from "node:fs";
+
+// 按需转换注入的纯样式入口直接交给 Vite，
+// 避免每个新页面触发整轮依赖预构建。
+const elementComponents = new URL(
+  "../node_modules/element-plus/es/components/",
+  import.meta.url
+);
+const elementStyles = readdirSync(elementComponents)
+  .filter(name => existsSync(new URL(name + "/style/css.mjs", elementComponents)))
+  .map(name => "element-plus/es/components/" + name + "/style/css");
+
 /**
  * 此文件作用于 `vite.config.ts` 的 `optimizeDeps.include` 依赖预构建配置项
  * 依赖预构建，`vite` 启动时会将下面 include 里的模块，编译成 esm 格式并缓存到 node_modules/.vite 文件夹，页面加载到对应模块时如果浏览器有缓存就读取浏览器缓存，如果没有会读取本地缓存并按需加载
@@ -24,6 +36,6 @@ const include = [
  * 在预构建中强制排除的依赖项
  * 温馨提示：所有以 `@iconify-icons/` 开头引入的的本地图标模块，都应该加入到下面的 `exclude` 里，因为平台推荐的使用方式是哪里需要哪里引入而且都是单个的引入，不需要预构建，直接让浏览器加载就好
  */
-const exclude = ["@iconify-icons/ep", "@iconify-icons/ri"];
+const exclude = ["@iconify-icons/ep", "@iconify-icons/ri", ...elementStyles];
 
 export { include, exclude };

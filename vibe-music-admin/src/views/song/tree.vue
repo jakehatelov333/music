@@ -50,6 +50,15 @@ function nodeClick(value) {
 watch(searchValue, val => {
   treeRef.value!.filter(val);
 });
+
+function onTreeReset() {
+  searchValue.value = "";
+  highlightMap.value = {};
+  treeRef.value?.setCurrentKey(null);
+  treeRef.value?.filter("");
+}
+
+defineExpose({ onTreeReset });
 </script>
 
 <template>

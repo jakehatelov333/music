@@ -1,4 +1,8 @@
 import "./reset.css";
+import "element-plus/es/components/switch/style/css";
+import "element-plus/es/components/image/style/css";
+import "element-plus/es/components/upload/style/css";
+import "element-plus/es/components/button/style/css";
 import { message } from "@/utils/message";
 import bannerCover from "@/assets/cover.png";
 import { usePublicHooks } from "../hooks";
