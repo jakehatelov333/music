@@ -191,23 +191,23 @@ const handleSubmit = async () => {
         <div class="dialog-footer">
           <div class="flex justify-between items-center w-full">
             <div class="flex">
-              <el-button size="mini" type="info" @click="reset" class="mr-1">重置</el-button>
-              <el-button size="mini" plain @click="changeScale(1)" class="mr-1">
+              <el-button size="small" type="info" @click="reset" class="mr-1">重置</el-button>
+              <el-button size="small" plain @click="changeScale(1)" class="mr-1">
                 <icon-ph:magnifying-glass-plus-light class="mr-0.5" />放大
               </el-button>
-              <el-button size="mini" plain @click="changeScale(-1)" class="mr-1">
+              <el-button size="small" plain @click="changeScale(-1)" class="mr-1">
                 <icon-ph:magnifying-glass-minus-light class="mr-0.5" />缩小
               </el-button>
-              <el-button size="mini" plain @click="rotateLeft" class="mr-1">
+              <el-button size="small" plain @click="rotateLeft" class="mr-1">
                 <icon-grommet-icons:rotate-left class="mr-0.5" />左旋转
               </el-button>
-              <el-button size="mini" plain @click="rotateRight" class="mr-1">
+              <el-button size="small" plain @click="rotateRight" class="mr-1">
                 <icon-grommet-icons:rotate-right class="mr-0.5" />右旋转
               </el-button>
             </div>
             <div class="flex">
-              <el-button size="mini" type="warning" plain @click="cropperVisible = false" class="mr-1">取消</el-button>
-              <el-button size="mini" type="primary" @click="handleCropConfirm">确认</el-button>
+              <el-button size="small" type="warning" plain @click="cropperVisible = false" class="mr-1">取消</el-button>
+              <el-button size="small" type="primary" @click="handleCropConfirm">确认</el-button>
             </div>
           </div>
         </div>

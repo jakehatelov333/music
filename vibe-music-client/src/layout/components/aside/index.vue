@@ -24,7 +24,13 @@ const authVisible = ref(false)
 const handleProtectedRoute = (path: string) => {
   if (
     !user.isLoggedIn &&
-    ['/like', '/user', '/my-playlists', '/play-history'].includes(path)
+    [
+      '/like',
+      '/user',
+      '/my-playlists',
+      '/play-history',
+      '/listening-stats',
+    ].includes(path)
   ) {
     ElMessage.warning('请先登录')
     authVisible.value = true

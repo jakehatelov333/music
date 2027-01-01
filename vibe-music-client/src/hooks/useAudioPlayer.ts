@@ -6,6 +6,8 @@ import { urlV1 } from '@/api'
 import { recordPlay } from '@/api/playHistory'
 import { PlaybackTracker } from '@/utils/playHistory'
 import { UserStore } from '@/stores/modules/user'
+import { recordListening } from '@/api/listeningStats'
+import { ListeningTracker } from '@/utils/listeningStats'
 interface AudioPlayer {
   isPlaying: Ref<boolean>
   currentTrack: ComputedRef<trackModel>
@@ -24,6 +26,7 @@ interface AudioPlayer {
   setVolume: (volume: number) => void
   setPlayMode: (mode: PlayMode) => void
   loadTrack: () => Promise<void>
+  flushListening: () => Promise<void>
 }
 
 export const AudioPlayer = () => {
@@ -54,6 +57,39 @@ export const AudioPlayer = () => {
    *    算到下一首头上。
    */
   const userStore = UserStore()
+  let listeningRequests = new AbortController()
+  let lastListeningRequest: Promise<void> = Promise.resolve()
+  const listening = new ListeningTracker((snapshot, exiting) => {
+    if (!userStore.isLoggedIn || !userStore.userInfo?.token) return
+    if (exiting) {
+      // pagehide requires keepalive; capture authentication before this context disappears.
+      const base = import.meta.env.DEV
+        ? ''
+        : import.meta.env.VITE_APP_BASE_API || ''
+      lastListeningRequest = fetch(
+        `${base.replace(/\/$/, '')}/play-history/listening`,
+        {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: userStore.userInfo.token,
+          },
+          body: JSON.stringify(snapshot),
+        }
+      ).then(() => {})
+      return lastListeningRequest
+    }
+    lastListeningRequest = recordListening(
+      snapshot,
+      listeningRequests.signal
+    ).then(() => {})
+    return lastListeningRequest
+  })
+  const beginListening = (restart = false) => {
+    if (userStore.isLoggedIn)
+      listening.start(Number(currentTrack.value.id), restart)
+  }
   const playback = new PlaybackTracker(
     async (songId, playId, positionSeconds) => {
       if (!userStore.isLoggedIn) return
@@ -90,6 +126,7 @@ export const AudioPlayer = () => {
       // 开始/继续播放：tracker 负责判断这是「新的一次」还是「暂停后继续」。
       // 同一首歌重复点播放不会重置已累计的有效时长（除非明确 restart）。
       playback.start(String(currentTrack.value.id))
+      beginListening()
       const pending = audioElement.value.play()
       isPlaying.value = true
       // play() 返回 Promise：自动播放策略拦截、音频 404 时都会 reject。
@@ -98,6 +135,7 @@ export const AudioPlayer = () => {
       if (pending && typeof pending.catch === 'function') {
         pending.catch(() => {
           playback.fail()
+          listening.finish()
         })
       }
     }
@@ -108,12 +146,20 @@ export const AudioPlayer = () => {
       audioElement.value.currentTime = time
       currentTime.value = time
       // 跳转后同步位置基准，避免把「拖动」的差值算成播放时长
-      playback.tick(time, duration.value, isPlaying.value)
+      playback.tick(time, duration.value, false)
+      listening.sync(time)
     }
   }
   // 暂停音乐
   const pause = () => {
     if (audioElement.value) {
+      listening.tick(
+        audioElement.value.currentTime,
+        audioElement.value.duration,
+        !audioElement.value.paused,
+        audioElement.value.playbackRate
+      )
+      listening.flush()
       audioElement.value.pause()
       isPlaying.value = false
       // 暂停时同步一次位置（playing=false 不累加时长）
@@ -185,6 +231,7 @@ export const AudioPlayer = () => {
 
   // 加载当前歌曲
   const loadTrack = async () => {
+    listening.finish()
     // 检查歌曲 URL
     await checkUrl()
     // 歌词是否存在
@@ -195,6 +242,7 @@ export const AudioPlayer = () => {
     // 切歌：开一次新的播放尝试。旧歌的累计时长与「已上报」标记必须在这里清掉，
     // 否则上一首听了 20 秒的进度会被算到新歌头上（甚至直接用旧 playId 上报新歌）。
     playback.start(String(currentTrack.value.id), true)
+    beginListening(true)
 
     if (audioElement.value) {
       audioElement.value.src = currentTrack.value.url
@@ -250,6 +298,12 @@ export const AudioPlayer = () => {
         audioElement.value.duration,
         !audioElement.value.paused
       )
+      listening.tick(
+        audioElement.value.currentTime,
+        audioElement.value.duration,
+        !audioElement.value.paused && !audioElement.value.seeking,
+        audioElement.value.playbackRate
+      )
     }
   }
 
@@ -268,6 +322,15 @@ export const AudioPlayer = () => {
    * tracker 里已经记录过就不会再记（见 utils/playHistory.ts 的 start 注释）。
    */
   const onEnded = () => {
+    const element = audioElement.value
+    if (element)
+      listening.tick(
+        element.currentTime,
+        element.duration,
+        true,
+        element.playbackRate
+      )
+    listening.finish()
     playback.ended(audioElement.value?.duration ?? 0)
     void nextTrack()
   }
@@ -281,7 +344,72 @@ export const AudioPlayer = () => {
    */
   const onError = () => {
     playback.fail()
+    listening.finish()
   }
+
+  const onPlaying = () => {
+    beginListening()
+    listening.sync(audioElement.value?.currentTime ?? 0)
+  }
+  const onAudioPause = () => {
+    const element = audioElement.value
+    if (element)
+      listening.tick(
+        element.currentTime,
+        element.duration,
+        true,
+        element.playbackRate
+      )
+    listening.flush()
+  }
+  const onDiscontinuity = () => {
+    listening.flush()
+    listening.sync(audioElement.value?.currentTime ?? 0)
+  }
+  const onPageHide = () => {
+    listening.flush(true)
+  }
+  const flushListening = async () => {
+    const element = audioElement.value
+    if (element)
+      listening.tick(
+        element.currentTime,
+        element.duration,
+        !element.paused && !element.seeking,
+        element.playbackRate
+      )
+    listening.flush()
+    await lastListeningRequest.catch(() => {})
+  }
+
+  watch(
+    () =>
+      userStore.isLoggedIn
+        ? `${userStore.userInfo?.userId}:${userStore.userInfo?.token}`
+        : '',
+    () => {
+      listeningRequests.abort()
+      listeningRequests = new AbortController()
+      lastListeningRequest = Promise.resolve()
+      listening.discard()
+      playback.dispose()
+      if (
+        userStore.isLoggedIn &&
+        audioElement.value &&
+        !audioElement.value.paused
+      ) {
+        beginListening()
+        listening.sync(audioElement.value.currentTime)
+        playback.start(String(currentTrack.value.id), true)
+        playback.tick(
+          audioElement.value.currentTime,
+          audioElement.value.duration,
+          false
+        )
+      }
+    },
+    { flush: 'sync' }
+  )
 
   // 切换播放/暂停状态
   const togglePlayPause = () => {
@@ -324,8 +452,12 @@ export const AudioPlayer = () => {
 
   // 组件挂载时初始化音频元素
   onMounted(() => {
-    audioElement.value = new Audio(currentTrack.value.url)
-    volume.value = audioStore.volume || 50
+    audioElement.value = new Audio()
+    // Read only metadata until playback is requested. Persisted queues contain
+    // legacy durations in mixed units, so the media metadata remains authoritative.
+    audioElement.value.preload = 'metadata'
+    if (currentTrack.value.url) audioElement.value.src = currentTrack.value.url
+    volume.value = audioStore.volume ?? 50
     audioElement.value.volume = volume.value / 100
     // 歌词是否存在
     // checkLyrics()
@@ -335,6 +467,12 @@ export const AudioPlayer = () => {
     audioElement.value.addEventListener('loadedmetadata', onLoadedMetadata)
     // 播放失败（音频 404 / 网络中断 / 格式不支持）：不记历史，也不打断播放流程
     audioElement.value.addEventListener('error', onError)
+    audioElement.value.addEventListener('playing', onPlaying)
+    audioElement.value.addEventListener('pause', onAudioPause)
+    audioElement.value.addEventListener('seeking', onDiscontinuity)
+    audioElement.value.addEventListener('waiting', onDiscontinuity)
+    audioElement.value.addEventListener('ratechange', onDiscontinuity)
+    window.addEventListener('pagehide', onPageHide)
   })
 
   // 组件卸载时移除事件监听器
@@ -346,9 +484,23 @@ export const AudioPlayer = () => {
       audioElement.value.removeEventListener('ended', onEnded)
       audioElement.value.removeEventListener('loadedmetadata', onLoadedMetadata)
       audioElement.value.removeEventListener('error', onError)
+      audioElement.value.removeEventListener('playing', onPlaying)
+      audioElement.value.removeEventListener('pause', onAudioPause)
+      audioElement.value.removeEventListener('seeking', onDiscontinuity)
+      audioElement.value.removeEventListener('waiting', onDiscontinuity)
+      audioElement.value.removeEventListener('ratechange', onDiscontinuity)
     }
+    window.removeEventListener('pagehide', onPageHide)
+    listening.finish()
     // 丢弃未上报的播放状态：卸载后不应该再有上报发生
     playback.dispose()
+    if (audioElement.value) {
+      audioElement.value.pause()
+      audioElement.value.removeAttribute('src')
+      audioElement.value.load()
+      audioElement.value = null
+    }
+    isPlaying.value = false
   })
 
   const audioPlayer: AudioPlayer = {
@@ -369,6 +521,7 @@ export const AudioPlayer = () => {
     setVolume,
     setPlayMode,
     loadTrack,
+    flushListening,
   }
 
   return audioPlayer

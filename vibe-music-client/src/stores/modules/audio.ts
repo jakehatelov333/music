@@ -70,5 +70,10 @@ export const AudioStore = defineStore({
       this.currentPageSongs = songs
     }
   },
-  persist: piniaPersistConfig('AudioStore'),
+  persist: {
+    ...piniaPersistConfig('AudioStore'),
+    // Page results are transient and can be large; only restore player settings
+    // and the actual play queue across reloads.
+    pick: ['trackList', 'currentSongIndex', 'volume', 'quality'],
+  },
 })

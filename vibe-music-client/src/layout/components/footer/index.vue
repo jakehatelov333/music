@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
 import Left from './components/left.vue'
 import Center from './components/center.vue'
 import Right from './components/right.vue'
-import DrawerMusic from '@/components/DrawerMusic/index.vue'
+const DrawerMusic = defineAsyncComponent(() => import('@/components/DrawerMusic/index.vue'))
 
 type PlayerDrawerTab = 'player' | 'lyrics' | 'comments'
 
@@ -27,7 +27,7 @@ const openPlayerDetail = (tab: PlayerDrawerTab = 'player') => {
     <!-- 右边：历史播放、音量和歌词入口 -->
     <Right @open-lyrics="openPlayerDetail('lyrics')" />
   </footer>
-  <DrawerMusic v-model="showPlayerDetail" :initial-tab="playerDrawerTab" />
+  <DrawerMusic v-if="showPlayerDetail" v-model="showPlayerDetail" :initial-tab="playerDrawerTab" />
 </template>
 
 <style scoped>

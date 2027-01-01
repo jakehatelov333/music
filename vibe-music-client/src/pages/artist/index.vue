@@ -15,7 +15,7 @@ const pageSize = ref(12)
 const total = ref(0)
 
 const state = reactive({
-  size: 'default',
+  size: 'default' as const,
   disabled: false,
   background: false,
   layout: 'total, sizes, prev, pager, next, jumper',

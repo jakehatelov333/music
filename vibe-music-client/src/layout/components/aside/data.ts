@@ -34,6 +34,11 @@ export const MenuData = [
         router: '/play-history',
       },
       {
+        title: '听歌统计',
+        icon: 'ri:bar-chart-grouped-line',
+        router: '/listening-stats',
+      },
+      {
         title: '我的歌单',
         icon: 'ri:play-list-add-line',
         router: '/my-playlists',

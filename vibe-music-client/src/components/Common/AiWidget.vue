@@ -180,12 +180,22 @@ const onTouchEnd = () => {
   window.removeEventListener('touchend', onTouchEnd)
 }
 
+const onResize = () => {
+  clampToViewport()
+  savePos()
+}
 onMounted(() => {
   loadPos()
-  window.addEventListener('resize', () => {
-    clampToViewport()
-    savePos()
-  })
+  window.addEventListener('resize', onResize)
+})
+onBeforeUnmount(() => {
+  identityEpoch++
+  abortController.value?.abort()
+  window.removeEventListener('resize', onResize)
+  window.removeEventListener('mousemove', onMouseMove)
+  window.removeEventListener('mouseup', onMouseUp)
+  window.removeEventListener('touchmove', onTouchMove)
+  window.removeEventListener('touchend', onTouchEnd)
 })
 
 // 身份变化时清理上一位用户的本地消息和正在执行的请求。

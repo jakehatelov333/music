@@ -2,6 +2,7 @@ import { PluginOption } from "vite";
 import vue from "@vitejs/plugin-vue";
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
+import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import IconsResolver from 'unplugin-icons/resolver' // 集成图标集
 import Icons from 'unplugin-icons/vite'
 
@@ -11,6 +12,7 @@ export const createVitePlugins = (_viteEnv: ViteEnv): (PluginOption | PluginOpti
         // basicSsl() 模拟https的配置,
         AutoImport({
             imports: ['vue', 'vue-router', 'pinia'],
+            resolvers: [ElementPlusResolver()],
             dirs: ['src/utils/**', 'src/stores/modules/**', 'src/hooks/**'],
             dts: 'src/auto-import/imports.d.ts',
             eslintrc: {
@@ -22,6 +24,7 @@ export const createVitePlugins = (_viteEnv: ViteEnv): (PluginOption | PluginOpti
             dirs: ['src/components'],
             dts: 'src/auto-import/components.d.ts',
             resolvers: [
+                ElementPlusResolver(),
                 // 集成图标集
                 IconsResolver({
                     prefix: 'icon' // 私有前缀

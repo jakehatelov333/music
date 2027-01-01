@@ -3,7 +3,6 @@ package cn.edu.seig.vibemusic.service.impl;
 import cn.edu.seig.vibemusic.constant.MediaCleanupSourceType;
 import cn.edu.seig.vibemusic.constant.MessageConstant;
 import cn.edu.seig.vibemusic.enumeration.ArtistStatusEnum;
-import cn.edu.seig.vibemusic.enumeration.LikeStatusEnum;
 import cn.edu.seig.vibemusic.mapper.AlbumMapper;
 import cn.edu.seig.vibemusic.mapper.ArtistMapper;
 import cn.edu.seig.vibemusic.mapper.SongMapper;
@@ -14,7 +13,6 @@ import cn.edu.seig.vibemusic.model.dto.AlbumUpdateDTO;
 import cn.edu.seig.vibemusic.model.entity.Album;
 import cn.edu.seig.vibemusic.model.entity.Artist;
 import cn.edu.seig.vibemusic.model.entity.Song;
-import cn.edu.seig.vibemusic.model.entity.UserFavorite;
 import cn.edu.seig.vibemusic.model.vo.AlbumDetailVO;
 import cn.edu.seig.vibemusic.model.vo.AlbumSuggestVO;
 import cn.edu.seig.vibemusic.model.vo.AlbumVO;
@@ -25,6 +23,7 @@ import cn.edu.seig.vibemusic.security.CurrentUser;
 import cn.edu.seig.vibemusic.service.IAlbumService;
 import cn.edu.seig.vibemusic.service.MediaCleanupService;
 import cn.edu.seig.vibemusic.service.SongArtistService;
+import cn.edu.seig.vibemusic.service.SongFavoriteStatus;
 import cn.edu.seig.vibemusic.util.SortWhitelistUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
@@ -40,7 +39,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;
 
@@ -122,7 +120,7 @@ public class AlbumServiceImpl extends ServiceImpl<AlbumMapper, Album> implements
 
         AlbumDetailVO album = albumMapper.getAlbumDetailById(albumId);
         List<SongVO> songs = albumMapper.getSongsByAlbumId(albumId);
-        setSongLikeStatus(songs, request);
+        SongFavoriteStatus.apply(songs, CurrentUser.optionalUserId(), userFavoriteMapper);
         songArtistService.attachArtists(songs);
         album.setSongs(songs);
         album.setSongCount((long) songs.size());
@@ -136,7 +134,7 @@ public class AlbumServiceImpl extends ServiceImpl<AlbumMapper, Album> implements
         }
 
         List<SongVO> songs = albumMapper.getSongsByAlbumId(albumId);
-        setSongLikeStatus(songs, request);
+        SongFavoriteStatus.apply(songs, CurrentUser.optionalUserId(), userFavoriteMapper);
         songArtistService.attachArtists(songs);
         return Result.success(songs);
     }
@@ -382,28 +380,6 @@ public class AlbumServiceImpl extends ServiceImpl<AlbumMapper, Album> implements
             throw new IllegalArgumentException("专辑状态仅支持 DRAFT 或 PUBLISHED");
         }
         return normalized;
-    }
-
-    private void setSongLikeStatus(List<SongVO> songs, HttpServletRequest request) {
-        songs.forEach(song -> song.setLikeStatus(LikeStatusEnum.DEFAULT.getId()));
-
-        Long userId = CurrentUser.optionalUserId();
-        if (userId == null || songs.isEmpty()) {
-            return;
-        }
-
-        List<UserFavorite> favoriteSongs = userFavoriteMapper.selectList(new QueryWrapper<UserFavorite>()
-                .eq("user_id", userId)
-                .eq("type", 0));
-        Set<Long> favoriteSongIds = favoriteSongs.stream()
-                .map(UserFavorite::getSongId)
-                .collect(Collectors.toSet());
-
-        songs.forEach(song -> {
-            if (favoriteSongIds.contains(song.getSongId())) {
-                song.setLikeStatus(LikeStatusEnum.LIKE.getId());
-            }
-        });
     }
 
 }

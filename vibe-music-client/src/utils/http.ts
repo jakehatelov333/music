@@ -12,9 +12,7 @@ import { normalizeMediaUrls } from '@/utils/media'
 
 const instance: AxiosInstance = axios.create({
   // 开发环境由 Vite 同源代理到后端；生产环境仍可通过环境变量指定绝对地址。
-  baseURL: import.meta.env.DEV
-    ? ''
-    : import.meta.env.VITE_APP_BASE_API || '',
+  baseURL: import.meta.env.DEV ? '' : import.meta.env.VITE_APP_BASE_API || '',
   timeout: 20000, // 设置超时时间 20秒
   headers: {
     Accept: 'application/json, text/plain, */*',
@@ -85,7 +83,8 @@ instance.interceptors.response.use(
     // 这里只记一条 warn，便于排查；具体错误由调用方自行决定是否展示。
     const silent =
       error.config?.headers?.['X-Silent-Request'] === '1' ||
-      error.config?.url?.includes('/play-history/record')
+      error.config?.url?.includes('/play-history/record') ||
+      error.config?.url?.includes('/play-history/listening')
     if (silent) {
       console.warn('后台请求失败（已忽略）:', error.config?.url, error.message)
       return Promise.reject(error)

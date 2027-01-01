@@ -27,6 +27,7 @@ import cn.edu.seig.vibemusic.security.CurrentUser;
 import cn.edu.seig.vibemusic.service.ISongService;
 import cn.edu.seig.vibemusic.service.MediaCleanupService;
 import cn.edu.seig.vibemusic.service.SongArtistService;
+import cn.edu.seig.vibemusic.service.SongFavoriteStatus;
 import cn.edu.seig.vibemusic.util.SortWhitelistUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
@@ -95,29 +96,8 @@ public class SongServiceImpl extends ServiceImpl<SongMapper, Song> implements IS
             return Result.success(MessageConstant.DATA_NOT_FOUND, new PageResult<>(0L, null));
         }
 
-        // 设置默认状态
-        List<SongVO> songVOList = songPage.getRecords().stream()
-                .peek(songVO -> songVO.setLikeStatus(LikeStatusEnum.DEFAULT.getId()))
-                .toList();
-
-        if (userId != null) {
-            // 获取用户收藏的歌曲
-            List<UserFavorite> favoriteSongs = userFavoriteMapper.selectList(new QueryWrapper<UserFavorite>()
-                    .eq("user_id", userId)
-                    .eq("type", 0));
-
-            // 获取用户收藏的歌曲 id
-            Set<Long> favoriteSongIds = favoriteSongs.stream()
-                    .map(UserFavorite::getSongId)
-                    .collect(Collectors.toSet());
-
-            // 检查并更新状态
-            for (SongVO songVO : songVOList) {
-                if (favoriteSongIds.contains(songVO.getSongId())) {
-                    songVO.setLikeStatus(LikeStatusEnum.LIKE.getId());
-                }
-            }
-        }
+        List<SongVO> songVOList = songPage.getRecords();
+        SongFavoriteStatus.apply(songVOList, userId, userFavoriteMapper);
 
         // 结构化歌手列表：走独立批量查询装配，主查询保持零 JOIN。
         songArtistService.attachArtists(songVOList);

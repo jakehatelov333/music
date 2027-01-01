@@ -106,6 +106,7 @@ graph TB
 - 曲库浏览、歌单收藏、专辑详情
 - 歌手详情、我的歌单
 - 最近播放：有效播放判定（累计 ≥ min(5s, 时长×50%) 且位置达标），幂等上报
+- 个人听歌统计：近 7/30 天实际收听时长、有效播放、每日趋势与常听歌曲；侧栏「我的 → 听歌统计」进入
 - 用户中心（嵌套路由）：AI 记忆管理、隐私与安全中心
 - AI 聊天浮窗
 
@@ -336,6 +337,7 @@ graph TB
 | `phase10_account_cleanup.sql` | 账号注销任务 |
 | `phase11_artist_profile.sql` | 歌手资料字段 |
 | `phase12_play_history.sql` | 播放历史与画像隐式字段 |
+| `phase13_listening_statistics.sql` | 按播放尝试与自然日去重的个人听歌统计 |
 | `phaseC_media_cleanup.sql` | 媒体清理任务表（`tb_media_object` DDL 以注释附于末尾，待后续阶段启用） |
 | `phaseD_account_cleanup.sql` | 账号删除的幂等清理任务表 |
 
@@ -437,6 +439,7 @@ mvn test -Dtest=MediaCleanupTaskTest
 | `vibe-music-server/docs/` | 各阶段设计与验收报告（安全、业务基础、多歌手、会话与账号、媒体清理、播放历史等） |
 | `vibe-music-server/docs/agent-protocol.md` | Agent SSE 契约、工具协议、待确认状态机与幂等设计 |
 | `vibe-music-server/docs/phase12-play-history.md` | 播放历史与画像隐式信号实施记录 |
+| `vibe-music-server/docs/phase13-listening-statistics.md` | 听歌统计的使用方式、统计口径与部署步骤 |
 | `vibe-music-server/docs/plans/` | 阶段性实施方案（AI 个性化、权限加固、媒体清理等） |
 | `vibe-music-server/docs/plans/2026-10-19-backlog-task-list.md` | 当前遗留工作清单与完成状态 |
 | `agent_ai_plan.md` / `future_plan.md` | Agent 规划与后续路线 |

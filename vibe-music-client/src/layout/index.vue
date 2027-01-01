@@ -5,7 +5,7 @@ import Main from './components/main/index.vue'
 import Footer from './components/footer/index.vue'
 // import BG from './components/bg/index.vue'
 import { AudioPlayer } from '@/hooks/useAudioPlayer'
-import AiWidget from '@/components/Common/AiWidget.vue'
+import AiLauncher from '@/components/Common/AiLauncher.vue'
 
 provide('audioPlayer', AudioPlayer())
 </script>
@@ -21,7 +21,7 @@ provide('audioPlayer', AudioPlayer())
         <Main />
       </div>
       <Footer />
-      <AiWidget />
+      <AiLauncher />
     </div>
   </div>
 </template>

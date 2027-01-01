@@ -1,4 +1,4 @@
-// import { ParsedLyrics } from '@/utils/parsedLyrics'
+import type { Song } from '@/api/interface'
 /* UserState */
 export interface UserState {
   userInfo: Partial<userModel> // 用户信息
@@ -16,7 +16,7 @@ export interface userModel {
 export interface AudioState {
   trackList: trackModel[] // 歌曲缓存
   currentSongIndex: number // 当前播放歌曲索引
-  currentPageSongs: [] // 当前页面的歌曲列表
+  currentPageSongs: Song[] // 当前页面的歌曲列表，不持久化
   volume: number // 音量
   quality: string // 音质
 }

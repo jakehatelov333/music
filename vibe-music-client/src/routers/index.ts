@@ -73,6 +73,10 @@ const router = createRouter({
       component: () => import('@/pages/play-history/index.vue'),
     },
     {
+      path: '/listening-stats',
+      component: () => import('@/pages/listening-stats/index.vue'),
+    },
+    {
       path: '/user',
       component: () => import('@/pages/user/index.vue'),
       children: [

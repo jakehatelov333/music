@@ -23,6 +23,7 @@ import cn.edu.seig.vibemusic.service.IArtistService;
 import cn.edu.seig.vibemusic.service.MediaCleanupService;
 import cn.edu.seig.vibemusic.service.MinioService;
 import cn.edu.seig.vibemusic.service.SongArtistService;
+import cn.edu.seig.vibemusic.service.SongFavoriteStatus;
 import cn.edu.seig.vibemusic.service.artist.ArtistDetailReadService;
 import cn.edu.seig.vibemusic.service.artist.ArtistProfileService;
 import cn.edu.seig.vibemusic.service.artist.QqArtistAvatarUrl;
@@ -304,21 +305,7 @@ public class ArtistServiceImpl extends ServiceImpl<ArtistMapper, Artist> impleme
     }
 
     private void applyCurrentUserFavorites(ArtistDetailVO detail) {
-        List<SongVO> songs = detail.getSongs();
-        Long userId = CurrentUser.optionalUserId();
-        if (userId == null || songs == null || songs.isEmpty()) {
-            return;
-        }
-        List<Long> favoriteIds = userFavoriteMapper.getFavoriteSongIdsByUserId(userId);
-        if (favoriteIds == null || favoriteIds.isEmpty()) {
-            return;
-        }
-        Set<Long> favoriteSongIds = Set.copyOf(favoriteIds);
-        songs.forEach(song -> {
-            if (favoriteSongIds.contains(song.getSongId())) {
-                song.setLikeStatus(LikeStatusEnum.LIKE.getId());
-            }
-        });
+        SongFavoriteStatus.apply(detail.getSongs(), CurrentUser.optionalUserId(), userFavoriteMapper);
     }
 
     /**

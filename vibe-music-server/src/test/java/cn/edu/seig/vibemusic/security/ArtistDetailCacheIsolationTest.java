@@ -63,7 +63,7 @@ class ArtistDetailCacheIsolationTest {
         });
         when(albumMapper.getAlbumsByArtistId(ARTIST_ID)).thenReturn(new ArrayList<>());
 
-        when(favorites.getFavoriteSongIdsByUserId(anyLong()))
+        when(favorites.findFavoriteSongIds(anyLong(), org.mockito.ArgumentMatchers.eq(List.of(SONG_ID))))
                 .thenReturn(List.of(SONG_ID), List.of());
 
         ArtistDetailReadService readService = new ArtistDetailReadService(

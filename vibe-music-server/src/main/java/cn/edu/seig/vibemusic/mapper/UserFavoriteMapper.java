@@ -20,6 +20,25 @@ import java.util.List;
 @Mapper
 public interface UserFavoriteMapper extends BaseMapper<UserFavorite> {
 
+    // Fetch only membership for the displayed songs, never the user's full library.
+    @Select("""
+            <script>
+            SELECT song_id FROM tb_user_favorite
+            WHERE user_id = #{userId} AND type = 0
+            <choose>
+              <when test="songIds != null and !songIds.isEmpty()">
+                AND song_id IN
+                <foreach collection="songIds" item="songId" open="(" separator="," close=")">
+                  #{songId}
+                </foreach>
+              </when>
+              <otherwise>AND 1 = 0</otherwise>
+            </choose>
+            </script>
+            """)
+    List<Long> findFavoriteSongIds(@Param("userId") Long userId,
+                                   @Param("songIds") List<Long> songIds);
+
     // Unique indexes make duplicate requests (including simultaneous requests) harmless.
     @Insert("INSERT INTO tb_user_favorite(user_id,type,song_id,create_time) " +
             "VALUES(#{userId},0,#{songId},CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE id=id")

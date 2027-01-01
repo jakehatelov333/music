@@ -24,6 +24,7 @@ import cn.edu.seig.vibemusic.security.PlaylistAccessService;
 import cn.edu.seig.vibemusic.service.IPlaylistService;
 import cn.edu.seig.vibemusic.service.MediaCleanupService;
 import cn.edu.seig.vibemusic.service.SongArtistService;
+import cn.edu.seig.vibemusic.service.SongFavoriteStatus;
 import cn.edu.seig.vibemusic.util.SortWhitelistUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -143,14 +144,12 @@ public class PlaylistServiceImpl extends ServiceImpl<PlaylistMapper, Playlist> i
         detail.setLikeStatus(0);
         if (detail.getSongs() == null) detail.setSongs(new ArrayList<>());
         if (detail.getComments() == null) detail.setComments(new ArrayList<>());
-        Set<Long> favorites = new HashSet<>();
         if (userId != null) {
             if (userFavoriteMapper.selectOne(new QueryWrapper<UserFavorite>()
                     .eq("user_id", userId).eq("type", 1).eq("playlist_id", playlistId)) != null)
                 detail.setLikeStatus(1);
-            favorites.addAll(userFavoriteMapper.getFavoriteSongIdsByUserId(userId));
         }
-        detail.getSongs().forEach(song -> song.setLikeStatus(favorites.contains(song.getSongId()) ? 1 : 0));
+        SongFavoriteStatus.apply(detail.getSongs(), userId, userFavoriteMapper);
         songArtistService.attachArtists(detail.getSongs());
         return Result.success(detail);
     }

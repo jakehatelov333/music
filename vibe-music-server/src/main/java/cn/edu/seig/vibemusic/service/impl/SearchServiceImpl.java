@@ -1,9 +1,7 @@
 package cn.edu.seig.vibemusic.service.impl;
 
-import cn.edu.seig.vibemusic.enumeration.LikeStatusEnum;
 import cn.edu.seig.vibemusic.mapper.SearchMapper;
 import cn.edu.seig.vibemusic.mapper.UserFavoriteMapper;
-import cn.edu.seig.vibemusic.model.entity.UserFavorite;
 import cn.edu.seig.vibemusic.model.vo.ArtistVO;
 import cn.edu.seig.vibemusic.model.vo.AlbumVO;
 import cn.edu.seig.vibemusic.model.vo.GlobalSearchVO;
@@ -13,15 +11,13 @@ import cn.edu.seig.vibemusic.result.Result;
 import cn.edu.seig.vibemusic.security.CurrentUser;
 import cn.edu.seig.vibemusic.service.ISearchService;
 import cn.edu.seig.vibemusic.service.SongArtistService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.edu.seig.vibemusic.service.SongFavoriteStatus;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 全局音乐搜索服务实现。
@@ -53,7 +49,7 @@ public class SearchServiceImpl implements ISearchService {
         List<AlbumVO> albums = searchMapper.searchAlbums(normalizedKeyword, safeLimit);
         List<PlaylistVO> playlists = searchMapper.searchPlaylists(normalizedKeyword, safeLimit);
 
-        setSongLikeStatus(songs, request);
+        SongFavoriteStatus.apply(songs, CurrentUser.optionalUserId(), userFavoriteMapper);
         // 结构化歌手列表：独立批量查询，主搜索 SQL 保持零 JOIN。
         songArtistService.attachArtists(songs);
 
@@ -63,28 +59,6 @@ public class SearchServiceImpl implements ISearchService {
         result.setAlbums(albums);
         result.setPlaylists(playlists);
         return Result.success(result);
-    }
-
-    private void setSongLikeStatus(List<SongVO> songs, HttpServletRequest request) {
-        songs.forEach(song -> song.setLikeStatus(LikeStatusEnum.DEFAULT.getId()));
-
-        Long userId = CurrentUser.optionalUserId();
-        if (userId == null || songs.isEmpty()) {
-            return;
-        }
-
-        List<UserFavorite> favoriteSongs = userFavoriteMapper.selectList(new QueryWrapper<UserFavorite>()
-                .eq("user_id", userId)
-                .eq("type", 0));
-        Set<Long> favoriteSongIds = favoriteSongs.stream()
-                .map(UserFavorite::getSongId)
-                .collect(Collectors.toSet());
-
-        songs.forEach(song -> {
-            if (favoriteSongIds.contains(song.getSongId())) {
-                song.setLikeStatus(LikeStatusEnum.LIKE.getId());
-            }
-        });
     }
 
     private GlobalSearchVO emptyResult() {
