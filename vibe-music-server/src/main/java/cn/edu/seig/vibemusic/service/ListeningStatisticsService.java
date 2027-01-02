@@ -69,12 +69,26 @@ public class ListeningStatisticsService {
     @Transactional(readOnly = true)
     public ListeningStatisticsVO statistics(Integer days) {
         Long userId = PlaylistAccessService.requireUserId();
+        return statisticsForUser(userId, dateRange(days));
+    }
+
+    /** Internal query shared with the authenticated administrator service. */
+    DateRange dateRange(Integer days) {
         if (days == null || (days != 7 && days != 30)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "只支持近 7 天或近 30 天");
         }
         LocalDate today = LocalDate.now(clock);
-        LocalDate start = today.minusDays(days - 1);
-        LocalDate end = today.plusDays(1);
+        return new DateRange(days, today.minusDays(days - 1), today);
+    }
+
+    record DateRange(int days, LocalDate start, LocalDate today) {
+        LocalDate endExclusive() { return today.plusDays(1); }
+    }
+
+    ListeningStatisticsVO statisticsForUser(long userId, DateRange range) {
+        int days = range.days();
+        LocalDate start = range.start();
+        LocalDate end = range.endExclusive();
         var existing = statistics.daily(userId, start, end).stream()
                 .collect(Collectors.toMap(Daily::getDay, Function.identity()));
         var daily = new ArrayList<Daily>(days);
@@ -86,7 +100,7 @@ public class ListeningStatisticsService {
             }
             daily.add(value);
         }
-        return new ListeningStatisticsVO(days, start, today, STATISTICS_ZONE.getId(),
+        return new ListeningStatisticsVO(days, start, range.today(), STATISTICS_ZONE.getId(),
                 statistics.overview(userId, start, end), daily, statistics.topSongs(userId, start, end));
     }
 }

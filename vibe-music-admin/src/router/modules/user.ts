@@ -14,6 +14,15 @@ export default {
       meta: {
         title: "用户管理"
       }
+    },
+    {
+      path: "/user/listening-statistics",
+      name: "AdminListeningStatistics",
+      component: () => import("@/views/listening-statistics/index.vue"),
+      meta: {
+        title: "听歌统计",
+        roles: ["ROLE_ADMIN"]
+      }
     }
   ]
 } satisfies RouteConfigsTable;
