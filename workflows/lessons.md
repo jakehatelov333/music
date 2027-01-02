@@ -28,3 +28,7 @@
 ## 2027-01-01：后端进程内存与请求长尾
 
 JVM 堆上限不能代表进程占用。对照应使用同一个包、相同 JDK、诊断参数、数据与负载，分别报告进程私有内存、工作集、线程与延迟，避免用运行数小时的热更新旧实例对比新进程。此次 Serial 方案私有内存更低，但读请求阶段发生 Full GC，最慢请求约 122–134 ms；最终 G1 方案保留约 21% 的私有内存降幅且未复现该长尾。选择配置需同时核对 GC 日志与请求延迟，证据见 [MNT-006 执行记录](runs/2027-01-01-005-backend-memory.md)。
+
+## 2027-01-02：SVG 图片地址与组件导入
+
+管理端启用 vite-svg-loader，默认 SVG 导入为 Vue 组件。img 的资源显式使用 ?url，SVG 组件使用 ?component。错误地址可能被 SPA fallback 以 HTTP 200 返回 HTML；验证图片需同时检查 Content-Type、naturalWidth 和实际页面。证据见 [MNT-009 执行记录](runs/2027-01-02-001-admin-login-image.md)。

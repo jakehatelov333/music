@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="login-box">
         <div class="login-form">
-          <img src="../../assets/login/avatar.svg" class="avatar" />
+          <img :src="avatar" class="avatar" alt="Vibe Music" />
           <Motion>
             <h2 class="outline-none">{{ title }}</h2>
           </Motion>
