@@ -56,4 +56,8 @@
 ## GitHub 交付
 
 - 分支：feat/admin-listening-statistics，只暂存本任务 16 个源码、测试和工作流文档文件；原有未跟踪项继续保留。
-- 下一步：暂存差异/密钥检查，正常提交钩子、提交并推送，核对远端 SHA 和实际 CI 后补充交付结果；不合并、不部署、不手动触发真实模型评测。
+- 功能提交：8ed8c3c64cdeef8cef54fba177069581dcbe6345（feat(admin): add user listening statistics）。暂存区 diff 检查、密钥扫描与正常 pre-commit 钩子均退出 0。
+- git push -u origin feat/admin-listening-statistics 退出 0；git ls-remote --heads 核对远端与功能提交 SHA 完全一致。首轮自动比对脚本误报不一致，直接读取两个原始 SHA 确认相同后，改用首行前 40 字符重新比对通过（退出 0）。
+- gh run list --repo jakehatelov333/music --branch feat/admin-listening-statistics --limit 10 --json databaseId,headSha,status,conclusion,event,url 退出 0，返回空数组：本分支未触发 CI。现有 push 仅包含 main/master/develop；未将未触发记为通过，也未手动运行真实模型评测。
+- Git 提示既有 credential-manager 存储辅助程序路径不存在，但本次正常推送和远端读取均成功；未改动 Git 凭据或配置。交付结果另保存在忽略目录 out/admin-listening-statistics/20270102/delivery.json。
+- 本交付记录以随后文档提交随分支交付；最终 HEAD 对照结果写入 delivery.json 并在交付回复说明。不合并、不部署。真实账号重新登录后的整页联调限制保留，不因已推送而改记为通过。
